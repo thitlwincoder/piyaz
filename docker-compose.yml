@@ -47,8 +47,11 @@ services:
       db:
         condition: service_healthy
     ports:
-      # Loopback only, like the database: this is a local instance.
+      # Loopback only, like the database: this is a local instance. Both
+      # families: clients that resolve localhost to ::1 first would otherwise
+      # get ECONNREFUSED from an IPv4-only publish.
       - "127.0.0.1:4000:3000"
+      - "[::1]:4000:3000"
     env_file: .env.local
     environment:
       NODE_ENV: production
