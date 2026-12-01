@@ -27,10 +27,10 @@ export function usageTotalsStmt(
 ) {
   return read.execute(sql`
     SELECT
-      COALESCE(SUM(input_tokens), 0)::int AS input,
-      COALESCE(SUM(output_tokens), 0)::int AS output,
-      COALESCE(SUM(reasoning_tokens), 0)::int AS reasoning,
-      COALESCE(SUM(cache_read_tokens), 0)::int AS "cacheRead",
+      COALESCE(SUM(input_tokens), 0)::float8 AS input,
+      COALESCE(SUM(output_tokens), 0)::float8 AS output,
+      COALESCE(SUM(reasoning_tokens), 0)::float8 AS reasoning,
+      COALESCE(SUM(cache_read_tokens), 0)::float8 AS "cacheRead",
       SUM(cost)::float8 AS cost,
       COUNT(DISTINCT session_id)::int AS sessions,
       COUNT(DISTINCT model)::int AS models
@@ -53,8 +53,8 @@ export function usageByDayStmt(
 ) {
   return read.execute(sql`
     SELECT day::text AS day,
-           SUM(input_tokens)::int AS input,
-           SUM(output_tokens)::int AS output
+           SUM(input_tokens)::float8 AS input,
+           SUM(output_tokens)::float8 AS output
     FROM public.usage_records
     WHERE project_id = ${projectId}::uuid ${sinceClause(since)}
     GROUP BY day
@@ -76,8 +76,8 @@ export function usageByModelStmt(
 ) {
   return read.execute(sql`
     SELECT model, provider,
-           SUM(input_tokens)::int AS input,
-           SUM(output_tokens)::int AS output,
+           SUM(input_tokens)::float8 AS input,
+           SUM(output_tokens)::float8 AS output,
            SUM(cost)::float8 AS cost
     FROM public.usage_records
     WHERE project_id = ${projectId}::uuid ${sinceClause(since)}
@@ -110,8 +110,8 @@ export function usageBySessionStmt(
            agent,
            MIN(day)::text AS "firstDay",
            MAX(day)::text AS "lastDay",
-           SUM(input_tokens)::int AS input,
-           SUM(output_tokens)::int AS output,
+           SUM(input_tokens)::float8 AS input,
+           SUM(output_tokens)::float8 AS output,
            SUM(cost)::float8 AS cost,
            string_agg(DISTINCT model, ', ' ORDER BY model) AS models
     FROM public.usage_records
