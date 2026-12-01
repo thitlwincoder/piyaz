@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ForbiddenError } from "@/lib/auth/authorization";
 import { getProjectGraphSlim } from "@/lib/graph/queries";
+import { getAuthContext } from "@/lib/auth/context";
+import { getProjectUsage } from "@/lib/data/usage";
+import { ProjectUsageCard } from "@/components/workspace/ProjectUsageCard";
 import { getServerQueryClient } from "@/lib/query/client";
 import { projectKeys } from "@/lib/query/keys";
 import { GraphRailCollapseProvider } from "@/components/workspace/graph/GraphRailCollapseProvider";
@@ -26,8 +29,10 @@ export default async function WorkspacePage({ params }: WorkspacePageProps) {
   const { projectId } = await params;
 
   const qc = getServerQueryClient();
+  let identifier = projectId;
   try {
     const graph = await getProjectGraphSlim(projectId);
+    identifier = graph.project.identifier;
     qc.setQueryData(projectKeys.graph(projectId), graph);
   } catch (err) {
     if (err instanceof ForbiddenError) notFound();
@@ -38,8 +43,12 @@ export default async function WorkspacePage({ params }: WorkspacePageProps) {
   const railCollapsed =
     cookieStore.get("piyaz-graph-rail-collapsed")?.value === "1";
 
+  const ctx = await getAuthContext();
+  const usage = await getProjectUsage(ctx, projectId);
+
   return (
     <HydrationBoundary state={dehydrate(qc)}>
+      <ProjectUsageCard usage={usage} identifier={identifier} />
       <GraphRailCollapseProvider initialCollapsed={railCollapsed}>
         <WorkspaceClient projectId={projectId} />
       </GraphRailCollapseProvider>

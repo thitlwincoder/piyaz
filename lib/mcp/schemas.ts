@@ -182,6 +182,9 @@ export const DESCRIPTIONS = {
     "downstream=transitive dependents of one task; run before status changes, refinement, or cancellation. " +
     "neighbors=1-2 hops around one task, both edge types, both directions, with notes — the context-network walk; every line is ref-chainable into piyaz_get. " +
     "ready/blocked/plannable/critical_path need project; downstream/neighbors need task.",
+  piyaz_usage:
+    "Token and cost usage ingested for a project by the local `usage:sync` job, read-only. Returns totals (input, output, reasoning, cache-read, cost, sessions, model count) plus per-model and per-day breakdowns. " +
+    "cost is an em dash when the agent that produced the numbers reports no cost — never assume it was free. Rows come from the coding agents' own session ledgers, so a project collects usage only once its repo_path is set.",
   piyaz_activity:
     "What changed, newest first, keyset-paginated. Pass exactly one scope: project ('GSP' or UUID), task ('GSP-42' or UUID), or note ('GSP-N12', UUID, or slug; slug form also needs project). " +
     "since (ISO timestamp) answers 'what changed since I left' — the resume-after-compaction primitive: piyaz_activity project='GSP' since='<last known instant>'. " +
@@ -731,6 +734,19 @@ export const mapInputSchema = z.object({
     .describe("Row cap (default 50). Truncation names the narrowing filter."),
 });
 
+export const usageInputSchema = z.object({
+  project: projectRefParam.describe(
+    "Project identifier ('GSP') or UUID. Usage is per project.",
+  ),
+  since: z
+    .string()
+    .max(LIMITS.isoTimestamp)
+    .optional()
+    .describe(
+      "ISO date or instant lower bound (e.g. 2026-07-03). Omit for all recorded usage.",
+    ),
+});
+
 export const activityInputSchema = z.object({
   project: projectRefParam
     .optional()
@@ -1101,6 +1117,13 @@ export const TOOLS: readonly ToolDefinition[] = [
     description: DESCRIPTIONS.piyaz_map,
     inputSchema: mapInputSchema,
     discriminator: "view",
+  },
+  {
+    name: "piyaz_usage",
+    title: "Project Usage",
+    description: DESCRIPTIONS.piyaz_usage,
+    inputSchema: usageInputSchema,
+    discriminator: null,
   },
   {
     name: "piyaz_activity",

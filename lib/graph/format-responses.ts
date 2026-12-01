@@ -571,3 +571,51 @@ export function formatPlannableTasks(tasks: PlannableTask[]): string {
   for (const t of tasks) parts.push(taskLine(t));
   return parts.join("\n");
 }
+
+/**
+ * Render a project's ingested usage as an agent-readable block.
+ *
+ * @param projectRef - Project ref as the caller passed it.
+ * @param usage - Totals plus per-day and per-model breakdowns.
+ * @returns Formatted usage summary.
+ */
+export function formatProjectUsage(
+  projectRef: string,
+  usage: {
+    totals: {
+      input: number;
+      output: number;
+      reasoning: number;
+      cacheRead: number;
+      cost: number | null;
+      sessions: number;
+      models: number;
+    };
+    byDay: { day: string; input: number; output: number }[];
+    byModel: {
+      model: string;
+      provider: string;
+      input: number;
+      output: number;
+      cost: number | null;
+    }[];
+  },
+): string {
+  const t = usage.totals;
+  if (t.sessions === 0) {
+    return `No usage recorded for ${projectRef}. Usage arrives from \`bun run usage:sync\`, which needs the project's repo_path set.`;
+  }
+  const n = (v: number) => v.toLocaleString("en-US");
+  const cost = t.cost === null ? "—" : `$${t.cost.toFixed(4)}`;
+  const lines = [
+    `Usage for ${projectRef}: ${n(t.input)} in / ${n(t.output)} out / ${n(t.reasoning)} reasoning / ${n(t.cacheRead)} cache-read · ${cost} · ${t.sessions} sessions · ${t.models} models`,
+    "By model:",
+    ...usage.byModel.map(
+      (m) =>
+        `- ${m.provider}/${m.model}: ${n(m.input)} in / ${n(m.output)} out${m.cost === null ? "" : ` · $${m.cost.toFixed(4)}`}`,
+    ),
+    "By day:",
+    ...usage.byDay.map((d) => `- ${d.day}: ${n(d.input)} in / ${n(d.output)} out`),
+  ];
+  return lines.join("\n");
+}

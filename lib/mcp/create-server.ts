@@ -7,6 +7,7 @@ import { handleEdit } from "@/lib/graph/tools/edit";
 import { handleLink } from "@/lib/graph/tools/link";
 import { handleMap } from "@/lib/graph/tools/map";
 import { handleActivity } from "@/lib/graph/tools/activity";
+import { handleUsage } from "@/lib/graph/tools/usage";
 import { handleNote } from "@/lib/graph/tools/note";
 import type { ToolResult } from "@/lib/graph/tools/shared";
 import {
@@ -19,6 +20,7 @@ import {
   linkInputSchema,
   mapInputSchema,
   activityInputSchema,
+  usageInputSchema,
   noteInputSchema,
   DEEP_LENSES,
 } from "@/lib/mcp/schemas";
@@ -242,7 +244,7 @@ function wrapTool<P>(
   };
 }
 
-const INSTRUCTIONS = `Piyaz tracks tasks, dependencies, decisions, execution records, and notes for software projects, so agents and engineers hand work across sessions. 9 tools: piyaz_workspace (identity, projects), piyaz_search (find tasks), piyaz_get (read task/project), piyaz_create (batch create), piyaz_edit (operation edits), piyaz_link (edges), piyaz_map (graph views), piyaz_activity (what changed), piyaz_note (project knowledge base). Refs are first-class: pass 'MBQ-42' / 'MBQ' / 'MBQ-N12' anywhere a task/project/note is named (UUIDs also work); responses emit refs. Stateless server: name the project or task on every call.
+const INSTRUCTIONS = `Piyaz tracks tasks, dependencies, decisions, execution records, and notes for software projects, so agents and engineers hand work across sessions. 10 tools: piyaz_workspace (identity, projects), piyaz_search (find tasks), piyaz_get (read task/project), piyaz_create (batch create), piyaz_edit (operation edits), piyaz_link (edges), piyaz_map (graph views), piyaz_activity (what changed), piyaz_note (project knowledge base), piyaz_usage (token/cost usage per project). Refs are first-class: pass 'MBQ-42' / 'MBQ' / 'MBQ-N12' anywhere a task/project/note is named (UUIDs also work); responses emit refs. Stateless server: name the project or task on every call.
 
 Doctrine (persona, tag taxonomy, category vocabulary, full lifecycle table, orchestration) lives in the \`piyaz\` skill on your platform and its references (conventions.md, artifacts.md, lifecycle.md, resilience.md). The skill is ground truth; this server steers.
 
@@ -460,6 +462,22 @@ export function registerAllTools(server: McpServer, ctx: AuthContext): void {
       },
     },
     wrapTool("piyaz_activity", ctx, {}, handleActivity),
+  );
+
+  server.registerTool(
+    "piyaz_usage",
+    {
+      description: DESCRIPTIONS.piyaz_usage,
+      inputSchema: usageInputSchema,
+      annotations: {
+        title: "Project Usage",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    wrapTool("piyaz_usage", ctx, {}, handleUsage),
   );
 
   server.registerTool(
