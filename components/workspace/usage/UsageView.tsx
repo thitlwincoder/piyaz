@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/shared/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchProjectUsage } from "@/lib/query/queries";
 import type { UsageSession } from "@/lib/data/usage";
+import { USAGE_TONE, modelColor } from "./colors";
 
 /** Recharts measures its container, so it mounts client-side only. */
 const UsageChart = dynamic(
@@ -45,22 +46,36 @@ function sessionLabel(session: UsageSession): string {
   );
 }
 
-/** One headline number. */
+/** One headline number, tinted with its series colour. */
 function Stat({
   label,
   value,
   hint,
+  tone,
 }: {
   label: string;
   value: string;
   hint?: string;
+  tone: string;
 }) {
   return (
     <Card padded className="min-w-0 flex-1">
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        {label}
+      <div className="flex items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full"
+          style={{ backgroundColor: tone }}
+        />
+        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          {label}
+        </span>
       </div>
-      <div className="mt-1 font-mono text-lg leading-none">{value}</div>
+      <div
+        className="mt-1 font-mono text-lg leading-none"
+        style={{ color: tone }}
+      >
+        {value}
+      </div>
       {hint ? (
         <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>
       ) : null}
@@ -135,21 +150,25 @@ export function UsageView({ projectId }: UsageViewProps) {
           label="Tokens"
           value={compact(totals.input + totals.output)}
           hint={`${compact(totals.input)} in · ${compact(totals.output)} out`}
+          tone={USAGE_TONE.tokens}
         />
         <Stat
           label="Cost"
           value={cost(totals.cost)}
           hint={totals.cost === null ? "not reported" : "reported by agent"}
+          tone={USAGE_TONE.cost}
         />
         <Stat
           label="Cache read"
           value={compact(totals.cacheRead)}
           hint={`${compact(totals.reasoning)} reasoning`}
+          tone={USAGE_TONE.cache}
         />
         <Stat
           label="Sessions"
           value={`${totals.sessions}`}
           hint={`${totals.models} models`}
+          tone={USAGE_TONE.sessions}
         />
       </div>
 
@@ -172,6 +191,13 @@ export function UsageView({ projectId }: UsageViewProps) {
                   className="border-b border-border/40 last:border-0"
                 >
                   <td className="px-4 py-2">
+                    <span
+                      aria-hidden="true"
+                      className="mr-2 inline-block size-1.5 rounded-full align-middle"
+                      style={{
+                        backgroundColor: modelColor(`${m.provider}/${m.model}`),
+                      }}
+                    />
                     <span className="font-mono">{m.model}</span>{" "}
                     <span className="text-muted-foreground">{m.provider}</span>
                   </td>

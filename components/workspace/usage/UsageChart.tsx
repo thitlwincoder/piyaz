@@ -4,11 +4,13 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { USAGE_TONE } from "./colors";
 import type { UsageDay } from "@/lib/data/usage";
 
 interface UsageChartProps {
@@ -112,12 +114,19 @@ export function UsageChart({ data, days = 30 }: UsageChartProps) {
               name === "input" ? "in" : "out",
             ]}
           />
-          <Bar dataKey="input" stackId="t" fill="var(--primary)" />
+          <Legend
+            verticalAlign="top"
+            height={24}
+            iconSize={8}
+            iconType="circle"
+            wrapperStyle={{ fontSize: 11, color: "var(--muted-foreground)" }}
+          />
+          <Bar dataKey="input" name="in" stackId="t" fill={USAGE_TONE.input} />
           <Bar
             dataKey="output"
+            name="out"
             stackId="t"
-            fill="var(--primary)"
-            fillOpacity={0.45}
+            fill={USAGE_TONE.output}
             radius={[3, 3, 0, 0]}
           />
         </BarChart>
