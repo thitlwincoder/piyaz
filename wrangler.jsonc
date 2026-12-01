@@ -18,32 +18,32 @@
   },
   "env": {
     "production": {
-      "name": "piyaz-production",
+      "name": "piyaz",
       "assets": {
         "directory": ".open-next/assets",
         "binding": "ASSETS"
       },
       "services": [
-        { "binding": "WORKER_SELF_REFERENCE", "service": "piyaz-production" }
+        { "binding": "WORKER_SELF_REFERENCE", "service": "piyaz" }
       ],
       "kv_namespaces": [
-        { "binding": "AUTH_KV", "id": "839e8280f3bf47dd95c0a5c4c244033c" },
+        { "binding": "AUTH_KV", "id": "db8d4893761b4c5a9afddf610e126ff9" },
         {
           "binding": "WAITLIST_KV",
-          "id": "8870ef7cf92f436a95d4c690c57603d5"
+          "id": "e69e7c7943a84461a306ded73f2653be"
         }
       ],
       "r2_buckets": [
         {
           "binding": "NEXT_INC_CACHE_R2_BUCKET",
-          "bucket_name": "piyaz-isr-cache"
+          "bucket_name": "piyaz-selfhost-isr-cache"
         }
       ],
       "d1_databases": [
         {
           "binding": "NEXT_TAG_CACHE_D1",
-          "database_id": "1a937bae-dcbf-4991-a607-ccda2a355ba0",
-          "database_name": "piyaz-tag-cache"
+          "database_id": "cd8de5f9-0734-4dbc-806d-5138a48ddce4",
+          "database_name": "piyaz-selfhost-tag-cache"
         }
       ],
       "durable_objects": {
@@ -85,17 +85,9 @@
           "simple": { "limit": 1000, "period": 60 }
         }
       ],
-      "send_email": [
-        {
-          "name": "EMAIL",
-          "allowed_sender_addresses": ["noreply@piyaz.ai", "hello@piyaz.ai"]
-        }
-      ],
-      "routes": [{ "pattern": "app.piyaz.ai", "custom_domain": true }],
       "triggers": { "crons": ["0 3 * * *"] },
-      "workers_dev": false,
+      "workers_dev": true,
       "preview_urls": false,
-      "limits": { "cpu_ms": 10000 },
       "observability": {
         "enabled": true,
         "head_sampling_rate": 1,
@@ -122,18 +114,18 @@
       },
       "vars": {
         "DEPLOY_TARGET": "cloudflare",
-        "BETTER_AUTH_URL": "https://app.piyaz.ai",
+        "BETTER_AUTH_URL": "https://piyaz.thitlwincoder.workers.dev",
         "EMAIL_FROM": "noreply@piyaz.ai",
         "EMAIL_FROM_NOREPLY": "noreply@piyaz.ai",
         "EMAIL_FROM_SUPPORT": "hello@piyaz.ai",
         "EMAIL_FROM_INFO": "noreply@piyaz.ai",
         "EMAIL_REPLY_TO": "hello@piyaz.ai",
-        "REQUIRE_EMAIL_VERIFICATION": "true",
+        "REQUIRE_EMAIL_VERIFICATION": "false",
         "HOUSEKEEPING_DRY_RUN": "false",
-        "APP_NAME": "Piyaz",
-        "BRAND_LOGO_URL": "https://app.piyaz.ai/piyaz-mark.png",
+        "APP_NAME": "Piyaz (self-host)",
+        "BRAND_LOGO_URL": "https://piyaz.thitlwincoder.workers.dev/piyaz-mark.png",
         "BRAND_COLOR": "#976b68",
-        "BRAND_FOOTER_LINKS": "[{\"label\":\"Privacy\",\"url\":\"https://app.piyaz.ai/privacy\"},{\"label\":\"Terms\",\"url\":\"https://app.piyaz.ai/terms\"}]"
+        "BRAND_FOOTER_LINKS": "[{\"label\":\"Privacy\",\"url\":\"https://piyaz.thitlwincoder.workers.dev/privacy\"},{\"label\":\"Terms\",\"url\":\"https://piyaz.thitlwincoder.workers.dev/terms\"}]"
       }
     },
     "dev": {
