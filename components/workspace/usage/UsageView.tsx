@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { fetchProjectUsage } from "@/lib/query/queries";
 import type { UsageSession } from "@/lib/data/usage";
 import { UsageCalendar } from "./UsageCalendar";
-import { USAGE_TONE, modelColor } from "./colors";
+import { USAGE_TONE } from "./colors";
 import { compact, formatCost } from "./format";
 
 /** Recharts measures its container, so it mounts client-side only. */
@@ -161,65 +161,22 @@ export function UsageView({ projectId }: UsageViewProps) {
         />
       </div>
 
-      <div className="mt-8">
-        <SectionHeader label="By model" count={byModel.length} />
-        <Card padded className="mb-3">
+      <div className="mt-8 grid gap-3 lg:grid-cols-2">
+        <Card padded>
+          <SectionHeader label="By model" count={byModel.length} />
           <UsageModelChart data={byModel} />
         </Card>
-        <Card>
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-2 font-normal">Model</th>
-                <th className="px-4 py-2 text-right font-normal">In</th>
-                <th className="px-4 py-2 text-right font-normal">Out</th>
-                <th className="px-4 py-2 text-right font-normal">Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byModel.map((m) => (
-                <tr
-                  key={`${m.provider}/${m.model}`}
-                  className="border-b border-border/40 last:border-0"
-                >
-                  <td className="px-4 py-2">
-                    <span
-                      aria-hidden="true"
-                      className="mr-2 inline-block size-1.5 rounded-full align-middle"
-                      style={{
-                        backgroundColor: modelColor(`${m.provider}/${m.model}`),
-                      }}
-                    />
-                    <span className="font-mono">{m.model}</span>{" "}
-                    <span className="text-muted-foreground">{m.provider}</span>
-                  </td>
-                  <td className="px-4 py-2 text-right font-mono">
-                    {compact(m.input)}
-                  </td>
-                  <td className="px-4 py-2 text-right font-mono">
-                    {compact(m.output)}
-                  </td>
-                  <td className="px-4 py-2 text-right font-mono">
-                    {formatCost(m.cost)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      </div>
 
-      <div className="mt-8">
-        <SectionHeader
-          label="By day"
-          count={`${byDay.length} days`}
-          trailing={
-            <span className="text-[11px] text-muted-foreground">
-              last 26 weeks · darker is more tokens
-            </span>
-          }
-        />
         <Card padded>
+          <SectionHeader
+            label="By day"
+            count={`${byDay.length} days`}
+            trailing={
+              <span className="text-[11px] text-muted-foreground">
+                26 weeks
+              </span>
+            }
+          />
           <UsageCalendar data={byDay} weeks={26} />
         </Card>
       </div>

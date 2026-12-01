@@ -3,7 +3,7 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { UsageByModel } from "@/lib/data/usage";
 import { modelColor } from "./colors";
-import { compact } from "./format";
+import { compact, formatCost } from "./format";
 
 interface UsageModelChartProps {
   /** @param data - Per-model totals. */
@@ -19,6 +19,8 @@ interface Slice {
   label: string;
   value: number;
   color: string;
+  /** Summed cost, or null when no model in the slice reported one. */
+  cost: number | null;
 }
 
 /**
@@ -38,6 +40,7 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
       label: m.model,
       value: m.input + m.output,
       color: modelColor(`${m.provider}/${m.model}`),
+      cost: m.cost,
     }))
     .sort((a, b) => b.value - a.value);
 
@@ -52,6 +55,9 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
             label: `other (${tail.length})`,
             value: tail.reduce((sum, r) => sum + r.value, 0),
             color: "var(--color-todo)",
+            cost: tail.every((r) => r.cost === null)
+              ? null
+              : tail.reduce((sum, r) => sum + (r.cost ?? 0), 0),
           },
         ]
       : rows;
@@ -67,7 +73,7 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
 
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row">
-      <div className="relative h-44 w-44 shrink-0">
+      <div className="relative h-36 w-36 shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -121,6 +127,9 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
             </span>
             <span className="w-14 text-right font-mono">
               {compact(s.value)}
+            </span>
+            <span className="w-12 text-right font-mono text-muted-foreground">
+              {formatCost(s.cost)}
             </span>
           </li>
         ))}
