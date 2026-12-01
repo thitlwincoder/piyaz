@@ -1,13 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import dynamic from "next/dynamic";
 import { Card } from "@/components/shared/Card";
 import { DeferredLoadingSpinner } from "@/components/shared/DeferredLoadingSpinner";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchProjectUsage } from "@/lib/query/queries";
 import type { UsageSession } from "@/lib/data/usage";
+
+/** Recharts measures its container, so it mounts client-side only. */
+const UsageChart = dynamic(
+  () => import("./UsageChart").then((m) => m.UsageChart),
+  { ssr: false, loading: () => <div className="h-56 w-full" /> },
+);
 
 interface UsageViewProps {
   /** @param projectId - Owning project id. */
@@ -76,11 +82,6 @@ export function UsageView({ projectId }: UsageViewProps) {
     queryFn: fetchProjectUsage(qc, projectId),
   });
 
-  const peak = useMemo(
-    () => Math.max(1, ...(data?.byDay ?? []).map((d) => d.input + d.output)),
-    [data],
-  );
-
   if (isPending) return <DeferredLoadingSpinner label="Loading usage" />;
   if (isError || !data) {
     return (
@@ -116,8 +117,6 @@ export function UsageView({ projectId }: UsageViewProps) {
       </div>
     );
   }
-
-  const recent = byDay.slice(0, 14).reverse();
 
   return (
     <div className="mx-auto w-full max-w-4xl overflow-y-auto px-6 py-8">
@@ -193,28 +192,17 @@ export function UsageView({ projectId }: UsageViewProps) {
       </div>
 
       <div className="mt-8">
-        <SectionHeader label="By day" count={`${byDay.length} days`} />
+        <SectionHeader
+          label="By day"
+          count={`${Math.min(byDay.length, 30)} days`}
+          trailing={
+            <span className="text-[11px] text-muted-foreground">
+              last 30 days · input stacked under output
+            </span>
+          }
+        />
         <Card padded>
-          <div className="flex items-end gap-1">
-            {recent.map((d) => (
-              <div
-                key={d.day}
-                className="flex-1"
-                title={`${d.day}: ${compact(d.input)} in / ${compact(d.output)} out`}
-              >
-                <div
-                  className="w-full rounded-t bg-primary/45"
-                  style={{
-                    height: `${Math.max(3, Math.round(((d.input + d.output) / peak) * 64))}px`,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
-            <span>{recent[0]?.day}</span>
-            <span>{recent[recent.length - 1]?.day}</span>
-          </div>
+          <UsageChart data={byDay} days={30} />
         </Card>
       </div>
 
