@@ -71,7 +71,7 @@ function Stat({
  */
 export function UsageView({ projectId }: UsageViewProps) {
   const qc = useQueryClient();
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, error } = useQuery({
     queryKey: ["projects", projectId, "usage"],
     queryFn: fetchProjectUsage(qc, projectId),
   });
@@ -82,7 +82,19 @@ export function UsageView({ projectId }: UsageViewProps) {
   );
 
   if (isPending) return <DeferredLoadingSpinner label="Loading usage" />;
-  if (!data) return null;
+  if (isError || !data) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-6 py-10">
+        <SectionHeader label="Usage" />
+        <Card padded>
+          <p className="text-sm">Couldn&apos;t load usage.</p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">
+            {error instanceof Error ? error.message : "Unknown error"}
+          </p>
+        </Card>
+      </div>
+    );
+  }
 
   const { totals, byModel, byDay, bySession } = data;
 

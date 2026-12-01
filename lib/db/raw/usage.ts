@@ -131,7 +131,9 @@ export function usageBySessionStmt(
  */
 export function usageVersionStmt(read: ReadConn, projectId: string) {
   return read.execute(sql`
-    SELECT COALESCE(MAX(updated_at), TIMESTAMPTZ 'epoch')::text AS version,
+    -- Epoch millis, not the timestamp text: makeEtag only accepts
+    -- [A-Za-z0-9._-]+, and a timestamptz string carries spaces and '+'.
+    SELECT COALESCE((EXTRACT(EPOCH FROM MAX(updated_at)) * 1000)::bigint, 0)::text AS version,
            COUNT(*)::int AS rows
     FROM public.usage_records
     WHERE project_id = ${projectId}::uuid
