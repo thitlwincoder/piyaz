@@ -127,6 +127,13 @@
       "when": 1787692584204,
       "tag": "0017_blue_orphan",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796100806600,
+      "tag": "0018_strange_microbe",
+      "breakpoints": true
     }
   ]
 }

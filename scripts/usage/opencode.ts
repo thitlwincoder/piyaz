@@ -1,0 +1,125 @@
+import { Database } from "bun:sqlite";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { localDay, type UsageAdapter, type UsageRecord } from "./types";
+
+/**
+ * OpenCode's own session ledger.
+ *
+ * Each assistant message stores `data.tokens` (`input`, `output`, `reasoning`,
+ * `cache.read`) plus `modelID`, `providerID` and `cost`, and each session
+ * records the `directory` it ran in. That is everything the sync needs, so
+ * OpenCode needs no cooperation from the model and no hook.
+ */
+const DB_PATH =
+  process.env.OPENCODE_DB ??
+  join(homedir(), ".local", "share", "opencode", "opencode.db");
+
+/** One message row as it comes back from SQLite. */
+interface MessageRow {
+  session_id: string;
+  time_created: number;
+  data: string;
+}
+
+/** The subset of `message.data` this adapter reads. */
+interface MessageData {
+  modelID?: string;
+  providerID?: string;
+  cost?: number;
+  tokens?: {
+    input?: number;
+    output?: number;
+    reasoning?: number;
+    cache?: { read?: number };
+  };
+}
+
+/**
+ * Aggregate messages per (session, local day, model). Summing at the message
+ * level is what makes a per-model and per-day split possible at all; the
+ * session table only carries per-session totals.
+ *
+ * @param rows - Message rows with a token payload.
+ * @param directories - Session id to working directory.
+ * @returns Normalized usage rows.
+ */
+function aggregate(
+  rows: MessageRow[],
+  directories: Map<string, string>,
+): UsageRecord[] {
+  const buckets = new Map<string, UsageRecord>();
+
+  for (const row of rows) {
+    const directory = directories.get(row.session_id);
+    if (!directory) continue;
+
+    let data: MessageData;
+    try {
+      data = JSON.parse(row.data) as MessageData;
+    } catch {
+      continue;
+    }
+
+    const model = data.modelID ?? "unknown";
+    const day = localDay(row.time_created);
+    const key = `${row.session_id}|${day}|${model}`;
+
+    const bucket = buckets.get(key) ?? {
+      agent: "opencode" as const,
+      sessionId: row.session_id,
+      directory,
+      day,
+      provider: data.providerID ?? "unknown",
+      model,
+      inputTokens: 0,
+      outputTokens: 0,
+      reasoningTokens: 0,
+      cacheReadTokens: 0,
+      cost: null,
+    };
+
+    bucket.inputTokens += data.tokens?.input ?? 0;
+    bucket.outputTokens += data.tokens?.output ?? 0;
+    bucket.reasoningTokens += data.tokens?.reasoning ?? 0;
+    bucket.cacheReadTokens += data.tokens?.cache?.read ?? 0;
+    // Free models report 0, paid ones a float; keep the sum as a string so
+    // numeric(14,6) round-trips without float drift.
+    bucket.cost = `${(Number(bucket.cost ?? 0) + (data.cost ?? 0)).toFixed(6)}`;
+
+    buckets.set(key, bucket);
+  }
+
+  return [...buckets.values()];
+}
+
+/** OpenCode adapter. */
+export const opencodeAdapter: UsageAdapter = {
+  id: "opencode",
+  source: () => DB_PATH,
+  detect: () => existsSync(DB_PATH),
+
+  read(): UsageRecord[] {
+    const sqlite = new Database(DB_PATH, { readonly: true });
+    try {
+      const directories = new Map(
+        sqlite
+          .query<{ id: string; directory: string }, []>(
+            "select id, directory from session",
+          )
+          .all()
+          .map((s) => [s.id, s.directory]),
+      );
+      const rows = sqlite
+        .query<MessageRow, []>(
+          `select session_id, time_created, data from message
+           where json_extract(data, '$.tokens') is not null`,
+        )
+        .all();
+      return aggregate(rows, directories);
+    } finally {
+      sqlite.close();
+    }
+  },
+};

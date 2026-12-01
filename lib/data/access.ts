@@ -64,9 +64,13 @@ export type TaskAccessGate = Pick<
  * Project columns the access check returns. Omits `createdAt` and
  * `metaUpdatedAt` to reduce DB egress; callers only read id,
  * organizationId, identifier, title, status, description, categories,
- * updatedAt (the slim graph payload's project clock).
+ * updatedAt (the slim graph payload's project clock). `repoPath` is excluded:
+ * only usage ingestion reads it, so the gate query stays as narrow as it was.
  */
-export type ProjectAccessProject = Omit<Project, "createdAt" | "metaUpdatedAt">;
+export type ProjectAccessProject = Omit<
+  Project,
+  "createdAt" | "metaUpdatedAt" | "repoPath"
+>;
 
 /** Resolved project access returned when a caller can read a project. */
 export type ProjectAccessRow = {

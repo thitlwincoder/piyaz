@@ -79,6 +79,15 @@ export type Decision = {
 };
 
 /** Discrete, append-only activity event kinds for the audit log. */
+/** Coding agent whose token usage was ingested into Piyaz. */
+export type UsageAgent =
+  | "opencode"
+  | "claude-code"
+  | "codex"
+  | "cursor"
+  | "antigravity"
+  | "manual";
+
 export type ActivityEventType =
   | "task_created"
   | "title_changed"

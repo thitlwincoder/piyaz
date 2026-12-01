@@ -5,6 +5,8 @@ import {
   integer,
   timestamp,
   jsonb,
+  date,
+  numeric,
   boolean,
   index,
   check,
@@ -17,6 +19,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { dbClockStamp } from "@/lib/db/clock";
 import { organization, user } from "@/lib/db/auth-schema";
 import type {
+  UsageAgent,
   ProjectStatus,
   TaskStatus,
   EdgeType,
@@ -115,6 +118,12 @@ export const projects = pgTable(
     title: text("title").notNull(),
     identifier: text("identifier").notNull(),
     description: text("description").notNull().default(""),
+    /**
+     * Working directory of the repository this project tracks. Usage
+     * ingestion maps an agent session's cwd to the project through it;
+     * unset means the project collects no usage.
+     */
+    repoPath: text("repo_path"),
     status: text("status")
       .$type<ProjectStatus>()
       .notNull()
@@ -405,6 +414,65 @@ export const activityEvents = pgTable(
 
 export type ActivityEventRow = typeof activityEvents.$inferSelect;
 export type NewActivityEvent = typeof activityEvents.$inferInsert;
+
+// ---------------------------------------------------------------------------
+// Usage
+// ---------------------------------------------------------------------------
+
+/**
+ * Token usage attributed to a project, one row per (agent, session, day,
+ * model). Written by `bun run usage:sync`, which re-reads agent session data
+ * and upserts on the unique key so a re-run never double counts. `cost` stays
+ * null when the agent does not report it — the UI shows an em dash rather
+ * than inventing a price.
+ */
+export const usageRecords = pgTable(
+  "usage_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    agent: text("agent").$type<UsageAgent>().notNull(),
+    sessionId: text("session_id").notNull(),
+    /** Local calendar day the messages were sent on. */
+    day: date("day").notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    reasoningTokens: integer("reasoning_tokens").notNull().default(0),
+    cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
+    cost: numeric("cost", { precision: 14, scale: 6 }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("usage_records_key_unique").on(
+      t.projectId,
+      t.agent,
+      t.sessionId,
+      t.day,
+      t.model,
+    ),
+    index("usage_records_project_id_day_idx").on(t.projectId, t.day),
+    check(
+      "usage_records_agent_check",
+      sql`${t.agent} IN ('opencode', 'claude-code', 'codex', 'cursor', 'antigravity', 'manual')`,
+    ),
+    check(
+      "usage_records_tokens_nonneg",
+      sql`${t.inputTokens} >= 0 AND ${t.outputTokens} >= 0 AND ${t.reasoningTokens} >= 0 AND ${t.cacheReadTokens} >= 0`,
+    ),
+  ],
+).enableRLS();
+
+export type UsageRecordRow = typeof usageRecords.$inferSelect;
+export type NewUsageRecord = typeof usageRecords.$inferInsert;
 
 // ---------------------------------------------------------------------------
 // Notes

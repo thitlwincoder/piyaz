@@ -108,6 +108,16 @@ CREATE POLICY "activity_events_member_access" ON "activity_events" AS PERMISSIVE
     )
   );
 
+-- usage_records: 2-hop via projects' RLS, like tasks. Reads are org-scoped
+-- by the projects membership test; the WITH CHECK pins a row to a project the
+-- caller can actually see, so a member cannot attribute usage to a foreign
+-- project. Writes normally arrive as service_role (usage:sync), which bypasses
+-- RLS; this floor exists for the app_user path.
+DROP POLICY IF EXISTS "usage_records_member_access" ON "usage_records";
+CREATE POLICY "usage_records_member_access" ON "usage_records" AS PERMISSIVE FOR ALL TO app_user
+  USING (project_id IN (SELECT id FROM public.projects))
+  WITH CHECK (project_id IN (SELECT id FROM public.projects));
+
 -- RESTRICTIVE write floor on task_edges. RESTRICTIVE AND's with the OR of
 -- permissives, so a future stray permissive cannot OR-relax both-endpoints
 -- -visible. Scoped per-command to leave SELECT on the permissive policy.
