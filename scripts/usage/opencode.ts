@@ -47,13 +47,13 @@ interface MessageData {
  */
 function aggregate(
   rows: MessageRow[],
-  directories: Map<string, string>,
+  directories: Map<string, { directory: string; title: string | null }>,
 ): UsageRecord[] {
   const buckets = new Map<string, UsageRecord>();
 
   for (const row of rows) {
-    const directory = directories.get(row.session_id);
-    if (!directory) continue;
+    const session = directories.get(row.session_id);
+    if (!session) continue;
 
     let data: MessageData;
     try {
@@ -69,7 +69,8 @@ function aggregate(
     const bucket = buckets.get(key) ?? {
       agent: "opencode" as const,
       sessionId: row.session_id,
-      directory,
+      directory: session.directory,
+      sessionTitle: session.title,
       day,
       provider: data.providerID ?? "unknown",
       model,
@@ -105,11 +106,14 @@ export const opencodeAdapter: UsageAdapter = {
     try {
       const directories = new Map(
         sqlite
-          .query<{ id: string; directory: string }, []>(
-            "select id, directory from session",
+          .query<{ id: string; directory: string; title: string }, []>(
+            "select id, directory, title from session",
           )
           .all()
-          .map((s) => [s.id, s.directory]),
+          .map((s) => [
+            s.id,
+            { directory: s.directory, title: s.title || null },
+          ]),
       );
       const rows = sqlite
         .query<MessageRow, []>(

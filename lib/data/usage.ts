@@ -5,7 +5,9 @@ import { normalizeExecuteResult } from "@/lib/db/raw";
 import {
   usageByDayStmt,
   usageByModelStmt,
+  usageBySessionStmt,
   usageTotalsStmt,
+  usageVersionStmt,
 } from "@/lib/db/raw/usage";
 import type { AuthContext } from "@/lib/auth/context";
 
@@ -37,11 +39,46 @@ export interface UsageByModel {
   cost: number | null;
 }
 
+/** One agent session's share of a project's usage. */
+export interface UsageSession {
+  sessionId: string;
+  title: string | null;
+  agent: string;
+  firstDay: string;
+  lastDay: string;
+  input: number;
+  output: number;
+  cost: number | null;
+  models: string;
+}
+
 /** Full usage report for a project. */
 export interface ProjectUsage {
   totals: UsageTotals;
   byDay: UsageDay[];
   byModel: UsageByModel[];
+  bySession: UsageSession[];
+}
+
+/** Largest session list the read path returns. */
+export const USAGE_SESSION_LIMIT = 50;
+
+/**
+ * Cache validator for the usage surface.
+ *
+ * @param ctx - Caller auth context.
+ * @param projectId - Project UUID.
+ * @returns Epoch-millis token and row count, matching the notes-tree shape.
+ */
+export async function getUsageVersion(
+  ctx: AuthContext,
+  projectId: string,
+): Promise<{ version: string; rows: number }> {
+  const [raw] = await withUserContextRead(ctx.userId, (read) => [
+    usageVersionStmt(read, projectId),
+  ]);
+  const [row] = normalizeExecuteResult<{ version: string; rows: number }>(raw);
+  return row ?? { version: "0", rows: 0 };
 }
 
 /**
@@ -63,14 +100,13 @@ export async function getProjectUsage(
 ): Promise<ProjectUsage> {
   const since = opts.since ?? null;
 
-  const [totalsRaw, daysRaw, modelsRaw] = await withUserContextRead(
-    ctx.userId,
-    (read) => [
+  const [totalsRaw, daysRaw, modelsRaw, sessionsRaw] =
+    await withUserContextRead(ctx.userId, (read) => [
       usageTotalsStmt(read, projectId, since),
       usageByDayStmt(read, projectId, since),
       usageByModelStmt(read, projectId, since),
-    ],
-  );
+      usageBySessionStmt(read, projectId, since, USAGE_SESSION_LIMIT),
+    ]);
 
   const [totals] = normalizeExecuteResult<UsageTotals>(totalsRaw);
   return {
@@ -85,5 +121,6 @@ export async function getProjectUsage(
     },
     byDay: normalizeExecuteResult<UsageDay>(daysRaw),
     byModel: normalizeExecuteResult<UsageByModel>(modelsRaw),
+    bySession: normalizeExecuteResult<UsageSession>(sessionsRaw),
   };
 }

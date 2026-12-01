@@ -85,3 +85,55 @@ export function usageByModelStmt(
     ORDER BY SUM(input_tokens) DESC
   `);
 }
+
+/**
+ * Per-session aggregates, largest first.
+ *
+ * A session spans models and days (a mid-session model switch is normal), so
+ * this rolls up across both and reports the span plus the distinct models
+ * instead of pretending one session has one model.
+ *
+ * @param projectId - Project UUID.
+ * @param since - Inclusive lower bound date, or null.
+ * @param limit - Row cap.
+ * @returns Parameterized read-only SQL.
+ */
+export function usageBySessionStmt(
+  read: ReadConn,
+  projectId: string,
+  since: string | null,
+  limit: number,
+) {
+  return read.execute(sql`
+    SELECT session_id AS "sessionId",
+           MAX(session_title) AS title,
+           agent,
+           MIN(day)::text AS "firstDay",
+           MAX(day)::text AS "lastDay",
+           SUM(input_tokens)::int AS input,
+           SUM(output_tokens)::int AS output,
+           SUM(cost)::float8 AS cost,
+           string_agg(DISTINCT model, ', ' ORDER BY model) AS models
+    FROM public.usage_records
+    WHERE project_id = ${projectId}::uuid ${sinceClause(since)}
+    GROUP BY session_id, agent
+    ORDER BY SUM(input_tokens) DESC
+    LIMIT ${limit}
+  `);
+}
+
+/**
+ * Cache validator for a project's usage surface: the newest write clock plus
+ * the row count, so a sync that only rewrites equal totals still invalidates.
+ *
+ * @param projectId - Project UUID.
+ * @returns Parameterized read-only SQL.
+ */
+export function usageVersionStmt(read: ReadConn, projectId: string) {
+  return read.execute(sql`
+    SELECT COALESCE(MAX(updated_at), TIMESTAMPTZ 'epoch')::text AS version,
+           COUNT(*)::int AS rows
+    FROM public.usage_records
+    WHERE project_id = ${projectId}::uuid
+  `);
+}

@@ -12,6 +12,8 @@ export interface UsageRecord {
   sessionId: string;
   /** Working directory the session ran in; attribution maps it to a project. */
   directory: string;
+  /** Human title the agent gave the session, when it stores one. */
+  sessionTitle: string | null;
   /** Local calendar day, `YYYY-MM-DD`. */
   day: string;
   provider: string;

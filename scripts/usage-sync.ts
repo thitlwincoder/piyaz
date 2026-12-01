@@ -166,6 +166,7 @@ try {
       project_id: byDir.get(normalizeDir(r.directory))?.id,
       agent: r.agent,
       session_id: r.sessionId,
+      session_title: r.sessionTitle,
       day: r.day,
       provider: r.provider,
       model: r.model,
@@ -181,6 +182,7 @@ try {
         "project_id",
         "agent",
         "session_id",
+        "session_title",
         "day",
         "provider",
         "model",
@@ -191,6 +193,7 @@ try {
         "cost",
       )}
       on conflict on constraint usage_records_key_unique do update set
+        session_title = excluded.session_title,
         input_tokens = excluded.input_tokens,
         output_tokens = excluded.output_tokens,
         reasoning_tokens = excluded.reasoning_tokens,

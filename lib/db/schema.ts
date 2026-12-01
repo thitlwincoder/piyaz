@@ -435,6 +435,11 @@ export const usageRecords = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     agent: text("agent").$type<UsageAgent>().notNull(),
     sessionId: text("session_id").notNull(),
+    /**
+     * Human title the agent gave the session, when it has one. Null for
+     * agents that do not store titles; the UI falls back to the id prefix.
+     */
+    sessionTitle: text("session_title"),
     /** Local calendar day the messages were sent on. */
     day: date("day").notNull(),
     provider: text("provider").notNull(),

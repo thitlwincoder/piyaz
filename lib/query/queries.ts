@@ -16,6 +16,7 @@ import type {
   NoteTreeRow,
   TaskNoteBacklink,
 } from "@/lib/data/note";
+import type { ProjectUsage } from "@/lib/data/usage";
 import type {
   ProjectGraphSlim,
   ProjectListEntry,
@@ -169,6 +170,26 @@ export function fetchNotesTree(
     conditionalFetch<NoteTreeRow[]>({
       url: `/api/project/${projectId}/notes`,
       queryKey: noteKeys.list(projectId),
+      queryClient: qc,
+      signal: ctx.signal,
+    });
+}
+
+/**
+ * QueryFn factory for a project's ingested token usage.
+ *
+ * @param qc - QueryClient.
+ * @param projectId - Project id.
+ * @returns Conditional-GET fetcher.
+ */
+export function fetchProjectUsage(
+  qc: QueryClient,
+  projectId: string,
+): Fn<ProjectUsage> {
+  return (ctx) =>
+    conditionalFetch<ProjectUsage>({
+      url: `/api/project/${projectId}/usage`,
+      queryKey: projectKeys.usage(projectId),
       queryClient: qc,
       signal: ctx.signal,
     });

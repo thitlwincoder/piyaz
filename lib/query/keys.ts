@@ -12,6 +12,8 @@ export const projectKeys = {
   list: () => ["projects", "list"] as const,
   /** Slim graph for a workspace project. */
   graph: (projectId: string) => ["projects", projectId, "graph"] as const,
+  /** Ingested token usage for a workspace project. */
+  usage: (projectId: string) => ["projects", projectId, "usage"] as const,
 } as const;
 
 /** Task-scoped query keys (body, context bundle). */

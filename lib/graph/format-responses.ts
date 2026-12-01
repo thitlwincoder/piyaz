@@ -615,7 +615,9 @@ export function formatProjectUsage(
         `- ${m.provider}/${m.model}: ${n(m.input)} in / ${n(m.output)} out${m.cost === null ? "" : ` · $${m.cost.toFixed(4)}`}`,
     ),
     "By day:",
-    ...usage.byDay.map((d) => `- ${d.day}: ${n(d.input)} in / ${n(d.output)} out`),
+    ...usage.byDay.map(
+      (d) => `- ${d.day}: ${n(d.input)} in / ${n(d.output)} out`,
+    ),
   ];
   return lines.join("\n");
 }
