@@ -8,9 +8,9 @@ import { localDay, type UsageAdapter, type UsageRecord } from "./types";
  * OpenCode's own session ledger.
  *
  * Each assistant message stores `data.tokens` (`input`, `output`, `reasoning`,
- * `cache.read`) plus `modelID`, `providerID` and `cost`, and each session
- * records the `directory` it ran in. That is everything the sync needs, so
- * OpenCode needs no cooperation from the model and no hook.
+ * `cache.read`), a model and a cost, and each session records the `directory`
+ * it ran in. That is everything the sync needs, so OpenCode needs no
+ * cooperation from the model and no hook.
  */
 const DB_PATH =
   process.env.OPENCODE_DB ??
@@ -23,10 +23,18 @@ interface MessageRow {
   data: string;
 }
 
-/** The subset of `message.data` this adapter reads. */
+/**
+ * The subset of the message payload this adapter reads.
+ *
+ * The model moved when the tables were renamed: `message.data` carried flat
+ * `modelID`/`providerID`, `session_message.data` nests them as `model.id` and
+ * `model.providerID`. Both shapes are read so a ledger spanning the rename
+ * reports real model names instead of `unknown`.
+ */
 interface MessageData {
   modelID?: string;
   providerID?: string;
+  model?: { id?: string; providerID?: string };
   cost?: number;
   tokens?: {
     input?: number;
@@ -62,7 +70,7 @@ function aggregate(
       continue;
     }
 
-    const model = data.modelID ?? "unknown";
+    const model = data.model?.id ?? data.modelID ?? "unknown";
     const day = localDay(row.time_created);
     const key = `${row.session_id}|${day}|${model}`;
 
@@ -72,7 +80,7 @@ function aggregate(
       directory: session.directory,
       sessionTitle: session.title,
       day,
-      provider: data.providerID ?? "unknown",
+      provider: data.model?.providerID ?? data.providerID ?? "unknown",
       model,
       inputTokens: 0,
       outputTokens: 0,
