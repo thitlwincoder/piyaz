@@ -95,6 +95,21 @@ function aggregate(
   return [...buckets.values()];
 }
 
+/**
+ * Whether the ledger has a table.
+ *
+ * @param sqlite - Open database handle.
+ * @param name - Table name.
+ * @returns True when the table exists.
+ */
+function tableExists(sqlite: Database, name: string): boolean {
+  return Boolean(
+    sqlite
+      .query("select 1 from sqlite_master where type = 'table' and name = ?")
+      .get(name),
+  );
+}
+
 /** OpenCode adapter. */
 export const opencodeAdapter: UsageAdapter = {
   id: "opencode",
@@ -104,10 +119,22 @@ export const opencodeAdapter: UsageAdapter = {
   read(): UsageRecord[] {
     const sqlite = new Database(DB_PATH, { readonly: true });
     try {
+      // OpenCode renamed `session`/`message` to `session_v2`/`session_message`,
+      // and the old tables stopped receiving rows in October 2026. A ledger can
+      // span the rename, so read both and let the newer table win on a shared
+      // id: reading only one truncates the history or doubles the totals.
+      const hasSessionV2 = tableExists(sqlite, "session_v2");
+      const hasSessionMessage = tableExists(sqlite, "session_message");
+
       const directories = new Map(
         sqlite
           .query<{ id: string; directory: string; title: string }, []>(
-            "select id, directory, title from session",
+            hasSessionV2
+              ? `select id, directory, title from session_v2
+                 union all
+                 select id, directory, title from session
+                 where id not in (select id from session_v2)`
+              : "select id, directory, title from session",
           )
           .all()
           .map((s) => [
@@ -115,12 +142,22 @@ export const opencodeAdapter: UsageAdapter = {
             { directory: s.directory, title: s.title || null },
           ]),
       );
+
+      const withTokens = "json_extract(data, '$.tokens') is not null";
       const rows = sqlite
         .query<MessageRow, []>(
-          `select session_id, time_created, data from message
-           where json_extract(data, '$.tokens') is not null`,
+          hasSessionMessage
+            ? `select session_id, time_created, data from session_message
+               where ${withTokens}
+               union all
+               select session_id, time_created, data from message
+               where ${withTokens}
+                 and id not in (select id from session_message)`
+            : `select session_id, time_created, data from message
+               where ${withTokens}`,
         )
         .all();
+
       return aggregate(rows, directories);
     } finally {
       sqlite.close();
