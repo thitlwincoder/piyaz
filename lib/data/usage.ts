@@ -6,6 +6,7 @@ import {
   usageByDayStmt,
   usageByModelStmt,
   usageBySessionStmt,
+  usageProjectContextStmt,
   usageTotalsStmt,
   usageVersionStmt,
 } from "@/lib/db/raw/usage";
@@ -52,8 +53,16 @@ export interface UsageSession {
   models: string;
 }
 
+/** Project identity the usage surface renders alongside the numbers. */
+export interface UsageProjectContext {
+  identifier: string;
+  /** Repository directory attribution maps sessions through, or null. */
+  repoPath: string | null;
+}
+
 /** Full usage report for a project. */
 export interface ProjectUsage {
+  context: UsageProjectContext;
   totals: UsageTotals;
   byDay: UsageDay[];
   byModel: UsageByModel[];
@@ -100,16 +109,19 @@ export async function getProjectUsage(
 ): Promise<ProjectUsage> {
   const since = opts.since ?? null;
 
-  const [totalsRaw, daysRaw, modelsRaw, sessionsRaw] =
+  const [totalsRaw, daysRaw, modelsRaw, sessionsRaw, contextRaw] =
     await withUserContextRead(ctx.userId, (read) => [
       usageTotalsStmt(read, projectId, since),
       usageByDayStmt(read, projectId, since),
       usageByModelStmt(read, projectId, since),
       usageBySessionStmt(read, projectId, since, USAGE_SESSION_LIMIT),
+      usageProjectContextStmt(read, projectId),
     ]);
 
   const [totals] = normalizeExecuteResult<UsageTotals>(totalsRaw);
+  const [context] = normalizeExecuteResult<UsageProjectContext>(contextRaw);
   return {
+    context: context ?? { identifier: projectId, repoPath: null },
     totals: totals ?? {
       input: 0,
       output: 0,

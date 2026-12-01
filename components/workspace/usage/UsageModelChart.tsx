@@ -115,17 +115,22 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
 
       <ul className="min-w-0 flex-1 space-y-1">
         {slices.map((s) => (
-          <li key={s.key} className="flex items-baseline gap-2 text-xs">
+          <li
+            key={s.key}
+            className="flex items-baseline gap-2 text-[11px] text-text-secondary"
+          >
             <span
               aria-hidden="true"
               className="mt-[3px] size-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: s.color }}
             />
-            <span className="min-w-0 flex-1 truncate font-mono">{s.label}</span>
-            <span className="w-14 text-right font-mono">
+            <span className="min-w-0 flex-1 truncate font-mono text-text-primary">
+              {s.label}
+            </span>
+            <span className="w-14 text-right font-mono tabular-nums">
               {compact(s.value)}
             </span>
-            <span className="w-12 text-right font-mono text-muted-foreground">
+            <span className="w-12 text-right font-mono tabular-nums text-muted-foreground">
               {formatCost(s.cost)}
             </span>
           </li>

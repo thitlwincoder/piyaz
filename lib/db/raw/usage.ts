@@ -141,3 +141,19 @@ export function usageVersionStmt(read: ReadConn, projectId: string) {
     WHERE project_id = ${projectId}::uuid
   `);
 }
+
+/**
+ * Project identity for the usage surface's empty state: the identifier and the
+ * repository path attribution depends on. Reading `projects` here also proves
+ * the caller can see the project at all, so a foreign id yields no row.
+ *
+ * @param projectId - Project UUID.
+ * @returns Parameterized read-only SQL.
+ */
+export function usageProjectContextStmt(read: ReadConn, projectId: string) {
+  return read.execute(sql`
+    SELECT identifier, repo_path AS "repoPath"
+    FROM public.projects
+    WHERE id = ${projectId}::uuid
+  `);
+}
