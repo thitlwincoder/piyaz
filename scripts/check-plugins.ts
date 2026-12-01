@@ -55,6 +55,13 @@ const platformSubs: PlatformSubs[] = [
       AskUserQuestion: "ask_user",
     },
   },
+  {
+    pathPrefix: "plugins/opencode/",
+    subs: {
+      "the AskUserQuestion tool": "the question tool",
+      AskUserQuestion: "question",
+    },
+  },
 ];
 
 const shared: SharedGroup[] = [
@@ -65,6 +72,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/piyaz/SKILL.md",
       "plugins/cursor/skills/piyaz/SKILL.md",
       "plugins/antigravity/skills/piyaz/SKILL.md",
+      "plugins/opencode/skills/piyaz/SKILL.md",
     ],
   },
   {
@@ -74,6 +82,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/piyaz/references/conventions.md",
       "plugins/cursor/skills/piyaz/references/conventions.md",
       "plugins/antigravity/skills/piyaz/references/conventions.md",
+      "plugins/opencode/skills/piyaz/references/conventions.md",
     ],
   },
   {
@@ -83,6 +92,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/piyaz/references/artifacts.md",
       "plugins/cursor/skills/piyaz/references/artifacts.md",
       "plugins/antigravity/skills/piyaz/references/artifacts.md",
+      "plugins/opencode/skills/piyaz/references/artifacts.md",
     ],
   },
   {
@@ -92,6 +102,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/piyaz/references/lifecycle.md",
       "plugins/cursor/skills/piyaz/references/lifecycle.md",
       "plugins/antigravity/skills/piyaz/references/lifecycle.md",
+      "plugins/opencode/skills/piyaz/references/lifecycle.md",
     ],
   },
   {
@@ -101,6 +112,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/piyaz/references/resilience.md",
       "plugins/cursor/skills/piyaz/references/resilience.md",
       "plugins/antigravity/skills/piyaz/references/resilience.md",
+      "plugins/opencode/skills/piyaz/references/resilience.md",
     ],
   },
   {
@@ -110,6 +122,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/brainstorm/SKILL.md",
       "plugins/cursor/skills/brainstorm/SKILL.md",
       "plugins/antigravity/skills/brainstorm/SKILL.md",
+      "plugins/opencode/agents/brainstorm.md",
     ],
   },
   {
@@ -119,6 +132,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/decompose/SKILL.md",
       "plugins/cursor/skills/decompose/SKILL.md",
       "plugins/antigravity/skills/decompose/SKILL.md",
+      "plugins/opencode/agents/decompose.md",
     ],
   },
   {
@@ -128,6 +142,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/decompose-task/SKILL.md",
       "plugins/cursor/skills/decompose-task/SKILL.md",
       "plugins/antigravity/skills/decompose-task/SKILL.md",
+      "plugins/opencode/agents/decompose-task.md",
     ],
   },
   {
@@ -137,6 +152,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/decompose-feature/SKILL.md",
       "plugins/cursor/skills/decompose-feature/SKILL.md",
       "plugins/antigravity/skills/decompose-feature/SKILL.md",
+      "plugins/opencode/agents/decompose-feature.md",
     ],
   },
   {
@@ -146,6 +162,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/manage/SKILL.md",
       "plugins/cursor/skills/manage/SKILL.md",
       "plugins/antigravity/skills/manage/SKILL.md",
+      "plugins/opencode/agents/manage.md",
     ],
   },
   {
@@ -155,6 +172,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/onboarding/SKILL.md",
       "plugins/cursor/skills/onboarding/SKILL.md",
       "plugins/antigravity/skills/onboarding/SKILL.md",
+      "plugins/opencode/agents/onboarding.md",
     ],
   },
   {
@@ -164,6 +182,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/review/SKILL.md",
       "plugins/cursor/skills/review/SKILL.md",
       "plugins/antigravity/skills/review/SKILL.md",
+      "plugins/opencode/agents/review.md",
     ],
   },
   {
@@ -174,6 +193,7 @@ const shared: SharedGroup[] = [
       "plugins/codex/skills/composer/references/reviewer-rules.md",
       "plugins/cursor/skills/composer/references/reviewer-rules.md",
       "plugins/antigravity/skills/composer/references/reviewer-rules.md",
+      "plugins/opencode/skills/composer/references/reviewer-rules.md",
     ],
   },
 ];
@@ -183,6 +203,7 @@ const pluginRoots = [
   "plugins/codex",
   "plugins/cursor",
   "plugins/antigravity",
+  "plugins/opencode",
 ];
 
 const extractPinsPath =
