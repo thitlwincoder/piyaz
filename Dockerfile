@@ -4,6 +4,9 @@ WORKDIR /app
 # Install dependencies
 FROM base AS deps
 COPY package.json bun.lock ./
+# patchedDependencies in package.json points at patches/, so it must be present
+# before install or --frozen-lockfile fails.
+COPY patches ./patches
 RUN bun install --frozen-lockfile
 
 # Build

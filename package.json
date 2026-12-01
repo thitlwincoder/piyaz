@@ -29,6 +29,7 @@
     "preview:cf": "DEPLOY_TARGET=cloudflare next build --webpack && DEPLOY_TARGET=cloudflare opennextjs-cloudflare build && DEPLOY_TARGET=cloudflare opennextjs-cloudflare preview --env production",
     "deploy:cf": "bun run scripts/assert-deploy-ready.ts && DEPLOY_TARGET=cloudflare next build --webpack && DEPLOY_TARGET=cloudflare opennextjs-cloudflare build && DEPLOY_TARGET=cloudflare opennextjs-cloudflare deploy --env production",
     "deploy:cf:dev": "bun run scripts/turnstile-symmetry.ts --env dev && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare next build --webpack && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare opennextjs-cloudflare build && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare opennextjs-cloudflare deploy --env dev",
+    "deploy:cf:selfhost": "bun run scripts/assert-deploy-ready.ts && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare next build --webpack && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare opennextjs-cloudflare build && SIGNUPS_ENABLED=true DEPLOY_TARGET=cloudflare opennextjs-cloudflare deploy --env production",
     "cf-typegen": "wrangler types --env production --env-interface CloudflareEnv cloudflare-env.d.ts",
     "pretest": "[ -n \"$TEST_DATABASE_URL\" ] || bun run db:test:up",
     "test": "bun test",
@@ -54,7 +55,8 @@
     "db:push": "bun run scripts/assert-throwaway-db.ts && drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:test:up": "docker compose -f docker-compose.test.yml up -d --wait",
-    "db:test:down": "docker compose -f docker-compose.test.yml down -v"
+    "db:test:down": "docker compose -f docker-compose.test.yml down -v",
+    "start:local": "docker compose --env-file .env.local up -d"
   },
   "dependencies": {
     "@better-auth/core": "1.7.2",

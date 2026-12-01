@@ -25,7 +25,7 @@ services:
       # Loopback only. A bare "5432:5432" binds every interface, and Docker
       # writes iptables rules that a host firewall such as ufw does not filter,
       # which publishes the database to the network.
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql
       - ./docker/init-auth.sql:/docker-entrypoint-initdb.d/01-auth.sql:ro
@@ -37,6 +37,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Loopback only, like the database: this is a local instance.
+      - "127.0.0.1:4000:3000"
+    env_file: .env.local
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      BETTER_AUTH_URL: http://localhost:4000
+      # Inside the compose network Postgres is db:5432, not the host port.
+      DATABASE_URL: postgresql://app_user:${APP_USER_PASSWORD:?missing APP_USER_PASSWORD}@db:5432/piyaz
+      DATABASE_SERVICE_ROLE_URL: postgresql://service_role:${SERVICE_ROLE_PASSWORD:?missing}@db:5432/piyaz
+      DATABASE_AUTH_URL: postgresql://auth_role:${AUTH_ROLE_PASSWORD:?missing}@db:5432/piyaz
 
 volumes:
   pgdata:
