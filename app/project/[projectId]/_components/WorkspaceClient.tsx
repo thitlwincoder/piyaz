@@ -18,6 +18,7 @@ import { PropRail } from "@/components/workspace/detail/PropRail";
 import { PropRailDrawer } from "@/components/workspace/detail/PropRailDrawer";
 import { WorkspaceGraphView } from "@/components/workspace/graph/WorkspaceGraphView";
 import { NotesView } from "@/components/workspace/notes/NotesView";
+import { UsageView } from "@/components/workspace/usage/UsageView";
 import {
   readView,
   type WorkspaceView,
@@ -839,14 +840,16 @@ function WorkspaceLayout(props: WorkspaceLayoutProps) {
   // "jump" and a brief input freeze. Keying an `AnimatePresence` on this value
   // with `mode="wait"` defers the new tree until the old one has faded out, so
   // the mount cost is hidden inside the opacity-0 phase of the transition.
-  const layoutShape: "graph" | "xl" | "narrow" | "notes" =
+  const layoutShape: "graph" | "xl" | "narrow" | "notes" | "usage" =
     view === "graph"
       ? "graph"
       : view === "notes"
         ? "notes"
-        : isXl
-          ? "xl"
-          : "narrow";
+        : view === "usage"
+          ? "usage"
+          : isXl
+            ? "xl"
+            : "narrow";
 
   let layoutBody: React.ReactNode;
   if (layoutShape === "graph") {
@@ -888,6 +891,12 @@ function WorkspaceLayout(props: WorkspaceLayoutProps) {
             propRailOpen={propRailOpen}
           />
         </div>
+      </div>
+    );
+  } else if (layoutShape === "usage") {
+    layoutBody = (
+      <div className="flex h-[calc(var(--viewport-height)-var(--topbar-h))] overflow-hidden">
+        <UsageView projectId={projectId} />
       </div>
     );
   } else if (layoutShape === "notes") {

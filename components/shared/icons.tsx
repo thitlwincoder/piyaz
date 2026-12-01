@@ -119,6 +119,15 @@ export function IconSearch(props: IconProps) {
   );
 }
 
+/** Ascending bars — the usage tab. */
+export function IconUsage(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M3 12.5V8.5M6.75 12.5V5.5M10.5 12.5V3.5M3 12.5h10.5" />
+    </IconBase>
+  );
+}
+
 /** Inbox tray — sidebar nav. */
 export function IconInbox(props: IconProps) {
   return (

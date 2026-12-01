@@ -3,10 +3,15 @@
 import { useCallback, useRef } from "react";
 import type { ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { IconDoc, IconGraph, IconTasks } from "@/components/shared/icons";
+import {
+  IconDoc,
+  IconGraph,
+  IconTasks,
+  IconUsage,
+} from "@/components/shared/icons";
 
 /** Workspace view identifier — the `?view` query param value space. */
-export type WorkspaceView = "structure" | "graph" | "notes";
+export type WorkspaceView = "structure" | "graph" | "notes" | "usage";
 
 /**
  * Resolve the active view from the URL — defaults to `structure` when the
@@ -16,7 +21,7 @@ export type WorkspaceView = "structure" | "graph" | "notes";
  * @returns Workspace view identifier.
  */
 export function readView(raw: string | null): WorkspaceView {
-  if (raw === "graph" || raw === "notes") return raw;
+  if (raw === "graph" || raw === "notes" || raw === "usage") return raw;
   return "structure";
 }
 
@@ -29,6 +34,7 @@ const TABS: ReadonlyArray<{
   { id: "structure", label: "Tasks", icon: <IconTasks size={13} /> },
   { id: "graph", label: "Graph", icon: <IconGraph size={13} /> },
   { id: "notes", label: "Notes", icon: <IconDoc size={13} /> },
+  { id: "usage", label: "Usage", icon: <IconUsage size={13} /> },
 ];
 
 interface ViewSwitcherProps {
