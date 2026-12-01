@@ -89,7 +89,7 @@ export function UsageView({ projectId }: UsageViewProps) {
   if (isPending) return <DeferredLoadingSpinner label="Loading usage" />;
   if (isError || !data) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-6 py-10">
+      <div className="w-full px-6 py-10">
         <SectionHeader label="Usage" />
         <Card padded>
           <p className="text-sm">Couldn&apos;t load usage.</p>
@@ -105,7 +105,7 @@ export function UsageView({ projectId }: UsageViewProps) {
 
   if (totals.sessions === 0) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-6 py-10">
+      <div className="w-full px-6 py-10">
         <SectionHeader label="Usage" />
         <Card padded>
           <p className="text-sm">No token usage recorded yet.</p>
@@ -123,7 +123,7 @@ export function UsageView({ projectId }: UsageViewProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl overflow-y-auto px-6 py-8">
+    <div className="w-full overflow-y-auto px-6 py-8">
       <SectionHeader
         label="Usage"
         count={`${totals.sessions} sessions`}

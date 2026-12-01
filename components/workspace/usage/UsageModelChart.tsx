@@ -122,9 +122,6 @@ export function UsageModelChart({ data }: UsageModelChartProps) {
               style={{ backgroundColor: s.color }}
             />
             <span className="min-w-0 flex-1 truncate font-mono">{s.label}</span>
-            <span className="w-12 text-right text-muted-foreground">
-              {((s.value / total) * 100).toFixed(0)}%
-            </span>
             <span className="w-14 text-right font-mono">
               {compact(s.value)}
             </span>
