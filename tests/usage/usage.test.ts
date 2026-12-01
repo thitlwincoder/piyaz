@@ -23,7 +23,13 @@ test("formatProjectUsage reports tokens, cost and both breakdowns", () => {
     },
     byDay: [{ day: "2026-10-19", input: 1606189, output: 66340 }],
     byModel: [
-      { model: "space-bunny", provider: "opencode", input: 22321503, output: 1061827, cost: 1.5 },
+      {
+        model: "space-bunny",
+        provider: "opencode",
+        input: 22321503,
+        output: 1061827,
+        cost: 1.5,
+      },
     ],
   });
   expect(text).toContain("23,927,692 in");
@@ -45,9 +51,7 @@ test("formatProjectUsage shows an em dash when no cost was reported", () => {
       models: 1,
     },
     byDay: [],
-    byModel: [
-      { model: "m", provider: "p", input: 10, output: 5, cost: null },
-    ],
+    byModel: [{ model: "m", provider: "p", input: 10, output: 5, cost: null }],
   });
   expect(text).toContain("—");
   expect(text).not.toContain("$0");

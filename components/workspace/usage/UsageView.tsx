@@ -8,30 +8,19 @@ import { SectionHeader } from "@/components/shared/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchProjectUsage } from "@/lib/query/queries";
 import type { UsageSession } from "@/lib/data/usage";
+import { UsageCalendar } from "./UsageCalendar";
 import { USAGE_TONE, modelColor } from "./colors";
+import { compact, formatCost } from "./format";
 
 /** Recharts measures its container, so it mounts client-side only. */
-const UsageChart = dynamic(
-  () => import("./UsageChart").then((m) => m.UsageChart),
-  { ssr: false, loading: () => <div className="h-56 w-full" /> },
+const UsageModelChart = dynamic(
+  () => import("./UsageModelChart").then((m) => m.UsageModelChart),
+  { ssr: false, loading: () => <div className="h-44 w-full" /> },
 );
 
 interface UsageViewProps {
   /** @param projectId - Owning project id. */
   projectId: string;
-}
-
-/** Compact token count: 1,234 -> "1.2K", 23_927_692 -> "23.9M". */
-function compact(n: number): string {
-  if (n < 1000) return `${n}`;
-  if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}K`;
-  if (n < 1_000_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  return `${(n / 1_000_000_000).toFixed(2)}B`;
-}
-
-/** Cost, or an em dash when the agent reported none. */
-function cost(c: number | null): string {
-  return c === null ? "—" : `$${c.toFixed(2)}`;
 }
 
 /**
@@ -154,7 +143,7 @@ export function UsageView({ projectId }: UsageViewProps) {
         />
         <Stat
           label="Cost"
-          value={cost(totals.cost)}
+          value={formatCost(totals.cost)}
           hint={totals.cost === null ? "not reported" : "reported by agent"}
           tone={USAGE_TONE.cost}
         />
@@ -174,6 +163,9 @@ export function UsageView({ projectId }: UsageViewProps) {
 
       <div className="mt-8">
         <SectionHeader label="By model" count={byModel.length} />
+        <Card padded className="mb-3">
+          <UsageModelChart data={byModel} />
+        </Card>
         <Card>
           <table className="w-full text-xs">
             <thead>
@@ -208,7 +200,7 @@ export function UsageView({ projectId }: UsageViewProps) {
                     {compact(m.output)}
                   </td>
                   <td className="px-4 py-2 text-right font-mono">
-                    {cost(m.cost)}
+                    {formatCost(m.cost)}
                   </td>
                 </tr>
               ))}
@@ -220,15 +212,15 @@ export function UsageView({ projectId }: UsageViewProps) {
       <div className="mt-8">
         <SectionHeader
           label="By day"
-          count={`${Math.min(byDay.length, 30)} days`}
+          count={`${byDay.length} days`}
           trailing={
             <span className="text-[11px] text-muted-foreground">
-              last 30 days · input stacked under output
+              last 26 weeks · darker is more tokens
             </span>
           }
         />
         <Card padded>
-          <UsageChart data={byDay} days={30} />
+          <UsageCalendar data={byDay} weeks={26} />
         </Card>
       </div>
 
@@ -257,7 +249,7 @@ export function UsageView({ projectId }: UsageViewProps) {
                   {compact(s.output)}
                 </span>
                 <span className="w-14 text-right font-mono">
-                  {cost(s.cost)}
+                  {formatCost(s.cost)}
                 </span>
               </li>
             ))}
