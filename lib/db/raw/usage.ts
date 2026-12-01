@@ -130,9 +130,11 @@ export function usageBySessionStmt(
  * @returns Parameterized read-only SQL.
  */
 export function usageVersionStmt(read: ReadConn, projectId: string) {
+  // Epoch millis, not the timestamp text: makeEtag only accepts
+  // [A-Za-z0-9._-]+, and a timestamptz string carries spaces and '+'. The
+  // comment lives here, not in the SQL: the read guard requires every
+  // statement to start with SELECT or WITH.
   return read.execute(sql`
-    -- Epoch millis, not the timestamp text: makeEtag only accepts
-    -- [A-Za-z0-9._-]+, and a timestamptz string carries spaces and '+'.
     SELECT COALESCE((EXTRACT(EPOCH FROM MAX(updated_at)) * 1000)::bigint, 0)::text AS version,
            COUNT(*)::int AS rows
     FROM public.usage_records
